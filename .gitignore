@@ -1,0 +1,5 @@
+__pycache__/
+.vscode/
+sentiment_report.pdf
+selective_model.pth
+*.pyc

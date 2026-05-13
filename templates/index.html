@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Sentiment Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        body{
+            margin:0;
+            padding:0;
+            font-family: Arial, sans-serif;
+            background:#f4f7fb;
+        }
+
+        .header{
+            background:#111827;
+            color:white;
+            padding:20px;
+            text-align:center;
+            font-size:28px;
+            font-weight:bold;
+        }
+
+        .container{
+            width:90%;
+            margin:auto;
+            margin-top:30px;
+        }
+
+        .upload-box{
+            background:white;
+            padding:25px;
+            border-radius:12px;
+            box-shadow:0px 2px 10px rgba(0,0,0,0.1);
+        }
+
+        textarea{
+            width:100%;
+            padding:12px;
+            border-radius:8px;
+            border:1px solid #ccc;
+            resize:none;
+        }
+
+        input[type=file]{
+            margin-top:15px;
+        }
+
+        button{
+            margin-top:20px;
+            background:#2563eb;
+            color:white;
+            border:none;
+            padding:12px 25px;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:16px;
+        }
+
+        button:hover{
+            background:#1d4ed8;
+        }
+
+        .cards{
+            display:flex;
+            gap:20px;
+            margin-top:30px;
+            flex-wrap:wrap;
+        }
+
+        .card{
+            flex:1;
+            min-width:200px;
+            background:white;
+            padding:20px;
+            border-radius:12px;
+            box-shadow:0px 2px 10px rgba(0,0,0,0.1);
+            text-align:center;
+        }
+
+        .card h2{
+            margin:0;
+            font-size:35px;
+        }
+
+        .card p{
+            color:gray;
+        }
+
+        .results{
+            margin-top:30px;
+            background:white;
+            padding:25px;
+            border-radius:12px;
+            box-shadow:0px 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .positive{
+            color:green;
+            font-weight:bold;
+        }
+
+        .negative{
+            color:red;
+            font-weight:bold;
+        }
+
+        .keywords{
+            display:flex;
+            gap:40px;
+            margin-top:20px;
+            flex-wrap:wrap;
+        }
+
+        .keyword-box{
+            flex:1;
+            min-width:250px;
+            background:#f9fafb;
+            padding:20px;
+            border-radius:10px;
+        }
+
+        ul{
+            padding-left:20px;
+        }
+
+        canvas{
+            margin-top:30px;
+            background:white;
+            padding:20px;
+            border-radius:12px;
+            box-shadow:0px 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .aspect-box{
+            background:#f3f4f6;
+            padding:12px;
+            border-radius:8px;
+            margin-top:10px;
+        }
+
+        .review-box{
+            margin-top:20px;
+            padding:15px;
+            background:#fafafa;
+            border-radius:10px;
+        }
+
+        .error{
+            color:red;
+            margin-top:15px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="header">
+    Multilingual AI Sentiment Dashboard
+</div>
+
+<div class="container">
+
+    <!-- Upload Section -->
+
+    <div class="upload-box">
+
+        <form action="/analyze" method="post" enctype="multipart/form-data">
+
+            <textarea
+                name="text"
+                rows="5"
+                placeholder="Enter customer feedback here..."></textarea>
+
+            <br>
+
+            <input type="file" name="file" accept=".csv,.xlsx">
+
+            <br>
+
+            <button type="submit">
+                Analyze Feedback
+            </button>
+
+        </form>
+
+        {% if error %}
+
+            <p class="error">
+                {{error}}
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    {% if results %}
+
+    <!-- Analytics Cards -->
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h2>
+                {{results|length}}
+            </h2>
+
+            <p>Total Reviews</p>
+
+        </div>
+
+        <div class="card">
+
+            <h2 style="color:green;">
+                {{positive}}
+            </h2>
+
+            <p>Positive Reviews</p>
+
+        </div>
+
+        <div class="card">
+
+            <h2 style="color:red;">
+                {{negative}}
+            </h2>
+
+            <p>Negative Reviews</p>
+
+        </div>
+
+    </div>
+
+    <!-- Pie Chart -->
+
+    <canvas id="sentimentChart"></canvas>
+
+    <!-- Results -->
+
+    <div class="results">
+
+        <h2>Review Analysis</h2>
+
+        {% for r in results %}
+
+            <div class="review-box">
+
+                <p>
+                    <b>Review:</b>
+                    {{r.review}}
+                </p>
+
+                <p>
+                    <b>Sentiment:</b>
+
+                    {% if r.sentiment == "Positive" %}
+
+                        <span class="positive">
+                            {{r.sentiment}}
+                        </span>
+
+                    {% else %}
+
+                        <span class="negative">
+                            {{r.sentiment}}
+                        </span>
+
+                    {% endif %}
+                </p>
+
+                <p>
+                    <b>Confidence:</b>
+                    {{r.confidence}}
+                </p>
+
+                <!-- Aspect Analysis -->
+
+                {% if r.aspects %}
+
+                <div class="aspect-box">
+
+                    <p>
+                        <b>Aspect Analysis:</b>
+                    </p>
+
+                    <ul>
+
+                    {% for a in r.aspects %}
+
+                        <li>
+
+                            {{a.aspect}}
+                            →
+
+                            {% if a.sentiment == "Positive" %}
+
+                                <span class="positive">
+                                    {{a.sentiment}}
+                                </span>
+
+                            {% else %}
+
+                                <span class="negative">
+                                    {{a.sentiment}}
+                                </span>
+
+                            {% endif %}
+
+                        </li>
+
+                    {% endfor %}
+
+                    </ul>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+        <!-- Keywords -->
+
+        <div class="keywords">
+
+            <div class="keyword-box">
+
+                <h3>🔥 Top Strengths</h3>
+
+                <ul>
+
+                    {% for s in strengths %}
+
+                        <li>
+                            {{s[0]}}
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+            <div class="keyword-box">
+
+                <h3>⚠ Top Concerns</h3>
+
+                <ul>
+
+                    {% for c in concerns %}
+
+                        <li>
+                            {{c[0]}}
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Chart -->
+    <br><br>
+
+    <a href="/download-report">
+
+        <button>
+        Download PDF Report
+        </button>
+
+    </a>
+    <script>
+
+        const ctx = document.getElementById('sentimentChart');
+
+        new Chart(ctx, {
+
+            type: 'pie',
+
+            data: {
+
+                labels: ['Positive', 'Negative'],
+
+                datasets: [{
+
+                    data: [
+                        {{positive}},
+                        {{negative}}
+                    ],
+
+                    backgroundColor: [
+                        '#22c55e',
+                        '#ef4444'
+                    ]
+
+                }]
+            }
+
+        });
+
+    </script>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

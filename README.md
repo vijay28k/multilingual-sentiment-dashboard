@@ -306,7 +306,7 @@ to solve real-world multilingual customer feedback analysis challenges.
 
 ##  Author
 
-**Vijay K**
+**Vijay T**
 Final Year Project
 AI & Data Science
 

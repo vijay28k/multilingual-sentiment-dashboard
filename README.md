@@ -1,319 +1,109 @@
-Multilingual Sentiment Intelligence System
-An AI-powered multilingual sentiment analysis platform that understands customer reviews written in **English, Telugu, Tamil, Hindi**, and even **romanized regional languages typed using English characters**. The system performs sentiment classification, aspect-based analysis, keyword extraction, dashboard visualization, and PDF report generation.
+# Multilingual Sentiment Dashboard
 
-Project Overview
-Customer feedback is one of the most valuable sources of business intelligence. However, manually analyzing thousands of multilingual reviews is difficult and time-consuming.
+A product-review analytics tool that performs sentiment analysis on **English and romanized Indian languages (Telugu & Tamil)**, breaks reviews down by aspect, and generates a downloadable PDF report.
 
-This project automates customer feedback analysis using **Natural Language Processing (NLP)** and **Deep Learning**, enabling businesses to understand customer opinions, identify strengths and weaknesses, and make data-driven decisions.
+Most sentiment tools assume clean, monolingual English. Real reviews in India are often code-mixed and typed in Roman script — e.g. *"camera chala bagundi but battery worst"*. This project is built to handle text the way people actually write it.
 
-Key Features
+---
 
-###  Multilingual Sentiment Analysis
+## Features
 
-* Supports English, Telugu, Tamil, and Hindi reviews
-* Handles multilingual customer feedback
+- **Multilingual sentiment analysis** — handles English plus romanized Telugu and Tamil
+- **Hybrid engine** — a fast keyword lexicon handles obvious cases; a fine-tuned **XLM-RoBERTa** transformer takes over for ambiguous input
+- **Transliteration** — converts Roman-script Indian-language text back to native script (Telugu / Tamil)
+- **Aspect-based analysis** — classifies sentiment per feature: camera, battery, display, performance, design, speaker, heating
+- **Batch mode** — upload a CSV or Excel file of reviews and get aggregate results
+- **Keyword insights** — TF-IDF extraction surfaces top strengths and top concerns
+- **PDF report** — one-click export of the full analysis
 
-###  Romanized Language Understanding
+---
 
-Understands regional languages typed using English characters.
+## Tech Stack
 
-Example:
+| Layer | Tools |
+|-------|-------|
+| Backend / API | FastAPI, Jinja2 |
+| Model | PyTorch, XLM-RoBERTa (`xlm-roberta-base`) |
+| NLP / ML | scikit-learn (TF-IDF), indic-transliteration |
+| Data | pandas |
+| Reporting | ReportLab |
+| Alt. UI | Streamlit (`app.py`) |
 
-```text
-ee phone chala bagundi
+---
+
+## Project Structure
+
 ```
-
-Output:
-
-```text
-Positive
-```
-
----
-
-### 🤖 Transformer-Based Sentiment Prediction
-
-* Uses XLM-RoBERTa architecture
-* Context-aware sentiment analysis
-* Positive and Negative classification
-
----
-
-###  Aspect-Based Sentiment Analysis (ABSA)
-
-Identifies sentiment related to specific product features.
-
-Example:
-
-```text
-Battery is poor but camera is excellent
-```
-
-Output:
-
-```text
-Battery → Negative
-Camera → Positive
-```
-
----
-
-### Business Intelligence Generation
-
-Uses TF-IDF keyword extraction to identify:
-
-* Top Strengths
-* Top Concerns
-* Frequently mentioned features
-
----
-
-###  Bulk Review Analysis
-
-Supports:
-
-* CSV files
-* Excel (.xlsx) files
-
----
-
-###  Interactive Dashboard
-
-Displays:
-
-* Sentiment distribution
-* Review analytics
-* Strengths and concerns
-* Aspect-level insights
-
----
-
-###  PDF Report Generation
-
-Generates downloadable sentiment analysis reports.
-
----
-
-##  System Architecture
-
-```text
-User Input
-(Text / CSV / XLS)
-        ↓
-Data Preprocessing
-        ↓
-Language Detection
-        ↓
-Transliteration
-        ↓
-Tokenization
-        ↓
-XLM-R Transformer
-        ↓
-Sentiment Prediction
-        ↓
-Aspect Analysis
-        ↓
-TF-IDF Extraction
-        ↓
-Dashboard Visualization
-        ↓
-PDF Report Generation
-```
-
----
-
-##  Technology Stack
-
-### Backend
-
-* FastAPI
-* Uvicorn
-
-### Frontend
-
-* HTML5
-* CSS3
-* Jinja2 Templates
-
-### AI & NLP
-
-* PyTorch
-* Hugging Face Transformers
-* XLM-RoBERTa
-
-### Data Processing
-
-* Pandas
-* NumPy
-
-### Keyword Extraction
-
-* Scikit-learn (TF-IDF)
-
-### Transliteration
-
-* Indic Transliteration
-
-### Reporting
-
-* ReportLab
-
-### Deployment
-
-* GitHub
-* Render
-
----
-
-##  Project Structure
-
-```text
-project/
-│
-├── main.py
-├── selective_model.pth
+multilingual-sentiment-dashboard/
+├── main.py            # FastAPI app (web UI, analysis, PDF export)
+├── app.py             # Streamlit version of the dashboard
+├── models/            # SelectiveModel definition
+├── training/          # Model training code
+├── scripts/           # Helper scripts
+├── templates/         # Jinja2 HTML templates
 ├── requirements.txt
-│
-├── models/
-│   └── selective_model.py
-│
-├── templates/
-│   └── index.html
-│
-├── static/
-│
-└── sentiment_report.pdf
+└── runtime.txt
 ```
 
 ---
 
-##  Installation
-
-### Clone Repository
+## Setup
 
 ```bash
-git clone https://github.com/your-username/multilingual-sentiment-dashboard.git
+# 1. Clone the repo
+git clone https://github.com/vijay28k/multilingual-sentiment-dashboard.git
 cd multilingual-sentiment-dashboard
-```
 
-### Create Virtual Environment
-
-```bash
+# 2. (Recommended) create a virtual environment
 python -m venv venv
-```
+source venv/bin/activate        # Windows: venv\Scripts\activate
 
-### Activate Environment
-
-Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-Linux/Mac:
-
-```bash
-source venv/bin/activate
-```
-
-### Install Dependencies
-
-```bash
+# 3. Install dependencies
 pip install -r requirements.txt
 ```
 
+> **Note:** The trained model weights (`selective_model.pth`) are required at runtime. Make sure the file is present in the project root before launching.
+
 ---
 
-##  Run Application
+## Usage
+
+**FastAPI web app:**
 
 ```bash
 uvicorn main:app --reload
 ```
 
-Open browser:
+Then open `http://127.0.0.1:8000` in your browser. Enter a single review or upload a CSV/Excel file, view the per-review sentiment and aspect breakdown, and download the PDF report.
 
-```text
-http://127.0.0.1:8000
+**Streamlit version:**
+
+```bash
+streamlit run app.py
 ```
 
 ---
 
-##  Sample Inputs
+## How It Works
 
-### English
-
-```text
-This phone is amazing
-```
-
-### Telugu Romanized
-
-```text
-ee phone chala bagundi
-```
-
-### Hindi Romanized
-
-```text
-ye phone bahut accha hai
-```
-
-### Mixed Review
-
-```text
-Battery is poor but camera is excellent
-```
+1. **Input** — a single text review or a batch file (CSV/Excel).
+2. **Transliteration** — romanized Telugu/Tamil is detected and converted to native script.
+3. **Hybrid prediction** — a native-word lexicon resolves clear-cut cases instantly; everything else is passed to the fine-tuned XLM-RoBERTa model.
+4. **Aspect tagging** — each review is matched against feature keywords (camera, battery, etc.) and tagged with the detected sentiment.
+5. **Aggregation** — TF-IDF surfaces the most prominent strengths and concerns across all reviews.
+6. **Report** — results are compiled into a downloadable PDF.
 
 ---
 
-##  Expected Outputs
+## Possible Improvements
 
-* Sentiment Prediction
-* Confidence Score
-* Aspect Analysis
-* Strengths & Concerns
-* Dashboard Analytics
-* Downloadable PDF Report
+- Add more Indian languages (Hindi, Kannada, Malayalam)
+- Report model accuracy / F1 on a held-out test set
+- Neutral sentiment class (currently binary positive/negative)
+- Deploy a live demo
 
 ---
 
-##  Future Enhancements
+## Author
 
-* Sarcasm Detection
-* Advanced Aspect-Based Sentiment Analysis
-* Real-Time Social Media Monitoring
-* Additional Indian Language Support
-* Generative AI Review Summarization
-* Cloud Scaling and Optimization
-
----
-
-##  Academic Contribution
-
-This project demonstrates the integration of:
-
-* Deep Learning
-* Natural Language Processing
-* Transformer Models
-* Multilingual AI
-* Business Intelligence
-* Web Deployment
-
-to solve real-world multilingual customer feedback analysis challenges.
-
----
-
-##  Author
-
-**Vijay T**
-Final Year Project
-AI & Data Science
-
----
-
-##  License
-
-This project is developed for educational and research purposes. Feel free to use and extend it with proper attribution.
-
- If you found this project useful, consider giving the repository a star!
+**Vijay Kumar (Tati Vijay Kumar)** — Final-year B.Tech, AI & Data Science

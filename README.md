@@ -14,7 +14,7 @@ Most sentiment tools assume clean, monolingual English. Real reviews in India ar
 - **Aspect-based analysis** — classifies sentiment per feature: camera, battery, display, performance, design, speaker, heating
 - **Batch mode** — upload a CSV or Excel file of reviews and get aggregate results
 - **Keyword insights** — TF-IDF extraction surfaces top strengths and top concerns
-- **PDF report** — one-click export of the full analysis
+- **PDF report** — one-click export of the full analysis.
 
 ---
 
